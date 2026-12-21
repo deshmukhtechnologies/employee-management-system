@@ -1,0 +1,53 @@
+{
+  "info": {
+    "_postman_id": "71bbbf2d-df18-4d60-9b6b-44ad2786da48",
+    "name": "DT-P001 EMS Foundation",
+    "description": "Smoke tests for the foundation API. Protected example intentionally has no implemented controller.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Public health check",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns service availability', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json()).to.include({ status: 'UP', version: 'v1' });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unimplemented protected route is denied",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/employees"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('requires authentication', function () {",
+              "  pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

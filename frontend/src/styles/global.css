@@ -1,0 +1,252 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #172b4d;
+  background: #f4f7fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+
+  --navy: #102a43;
+  --muted: #627d98;
+  --line: #d9e2ec;
+  --green: #14804a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+a {
+  color: #176b87;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.page-shell {
+  width: min(100% - 40px, 920px);
+  margin: 0 auto;
+  padding: 48px 0 28px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand-mark {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 12px;
+  color: white;
+  background: var(--navy);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.eyebrow,
+.project-code {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.project-code {
+  margin-top: 5px;
+  font-size: 10px;
+}
+
+.hero {
+  max-width: 670px;
+  padding: 60px 0 36px;
+}
+
+.hero .eyebrow {
+  color: #176b87;
+}
+
+h1 {
+  margin: 14px 0 16px;
+  color: var(--navy);
+  font-size: clamp(36px, 6vw, 56px);
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.intro {
+  max-width: 590px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.status-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 100px;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 8px 24px rgb(16 42 67 / 5%);
+}
+
+.status-indicator {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  border-radius: 50%;
+  background: #829ab1;
+}
+
+.status-up .status-indicator {
+  background: var(--green);
+  box-shadow: 0 0 0 5px #e3fcef;
+}
+
+.status-down .status-indicator {
+  background: #c9372c;
+  box-shadow: 0 0 0 5px #ffebe6;
+}
+
+.status-copy {
+  flex: 1;
+}
+
+.status-copy h2 {
+  margin: 0 0 5px;
+  color: var(--navy);
+  font-size: 15px;
+}
+
+.status-copy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.status-badge {
+  padding: 6px 9px;
+  border-radius: 20px;
+  color: var(--green);
+  background: #e3fcef;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.page-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 28px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.app-layout {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: 230px 1fr;
+}
+
+.app-sidebar {
+  padding: 30px 20px;
+  border-right: 1px solid var(--line);
+  background: white;
+}
+
+.app-sidebar nav {
+  display: grid;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.app-sidebar nav a {
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.app-sidebar nav a.active {
+  color: var(--navy);
+  background: #eaf3f7;
+  font-weight: 600;
+}
+
+.app-content {
+  padding: 48px;
+}
+
+.app-content h2 {
+  color: var(--navy);
+}
+
+@media (max-width: 600px) {
+  .page-shell {
+    width: min(100% - 32px, 920px);
+    padding-top: 28px;
+  }
+
+  .brand {
+    padding-bottom: 32px;
+  }
+
+  .hero {
+    padding-top: 42px;
+  }
+
+  .status-card {
+    align-items: flex-start;
+    padding: 18px;
+  }
+
+  .status-badge {
+    display: none;
+  }
+
+  .page-footer {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .app-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .app-sidebar {
+    padding: 18px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .app-sidebar nav {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .app-content {
+    padding: 22px 16px;
+  }
+}
