@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from 'react-router-dom';
 import { HealthPage } from '../features/health/HealthPage.jsx';
+import { DashboardPage } from '../features/dashboard/DashboardPage.jsx';
 import { LoginPage } from '../features/auth/LoginPage.jsx';
 import { ProtectedRoute } from '../features/auth/ProtectedRoute.jsx';
 import { ModulePlaceholder, RoleLayout } from '../shared/layout/RoleLayout.jsx';
@@ -17,7 +18,8 @@ function ForbiddenPage() {
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<HealthPage />} />
+      <Route path="/" element={<DashboardPage />} />
+      <Route path="/health" element={<HealthPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forbidden" element={<ForbiddenPage />} />
       <Route path="/app" element={<ProtectedRoute><RoleLayout /></ProtectedRoute>}>
