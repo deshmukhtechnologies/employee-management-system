@@ -8,7 +8,7 @@ A secure, extensible foundation for the Employee Management System. The reposito
 
 ```text
 Browser ── React/Vite ── REST/JSON ── Spring Boot modular monolith ── MySQL
-                                             └── Flyway SQL migrations
+                                             └── Flyway migrations
 ```
 
 The backend base package is `com.deshmukh.ems`. Future business modules should own their controllers, application services, domain model, persistence, DTOs, mappers, validation, and enums. Cross-module access should go through explicit application interfaces rather than another module's repositories. Tenant-owned records must carry an organization scope and enforce it server-side.
@@ -19,7 +19,7 @@ The backend base package is `com.deshmukh.ems`. Future business modules should o
 | --- | --- |
 | `frontend/` | Feature-based React application, shared UI, route guards, API client |
 | `backend/` | Java 17 / Spring Boot REST API and modular-monolith package boundaries |
-| `database/` | Flyway SQL migrations, optional development seed, schema guidance |
+| `database/` | Flyway migrations, optional development seed, schema guidance |
 | `mobile/` | Flutter future-phase placeholder |
 | `documentation/` | Requirements, architecture, API, UX, and operations documents |
 | `testing/` | Test strategy and Postman collection |
@@ -94,7 +94,7 @@ docker compose up --build
 
 - Never commit `.env` or real credentials. Compose requires values rather than silently supplying passwords.
 - Password hashing is configured with BCrypt for future identity flows; no authentication endpoint or account is implemented yet.
-- Spring Security denies all routes except the versioned health endpoint and API documentation until an authentication mechanism is deliberately added.
+- Spring Security denies all routes except the versioned health endpoint until an authentication mechanism is deliberately added.
 - CORS is restricted to the configured frontend origin. The Docker UI uses a same-origin reverse proxy.
 - Validation and centralized Problem Details error handling are enabled for future APIs.
 - Keep secrets in deployment secret stores, use TLS outside local development, and review `documentation/SECURITY.md` before exposing the service.
