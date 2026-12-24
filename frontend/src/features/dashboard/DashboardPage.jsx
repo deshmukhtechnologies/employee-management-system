@@ -64,7 +64,7 @@ const departments = [
 const approvals = [
   { initials: 'AR', name: 'Aarav Rao', request: 'Annual leave', detail: '3 days · Dec 26–28', submitted: '2 hours ago', color: 'peach' },
   { initials: 'PS', name: 'Priya Shah', request: 'Expense reimbursement', detail: '₹8,400 · submitted 11:20 AM', submitted: 'Today', color: 'mint' },
-  { initials: 'VK', name: 'Vikram Kumar', request: 'Work from home', detail: 'Tomorrow · Dec 25', submitted: 'Yesterday', color: 'blue' },
+  { initials: 'VK', name: 'Vikram Kumar', request: 'Personal leave', detail: '1 day · Dec 29', submitted: 'Yesterday', color: 'blue' },
 ];
 
 function Icon({ name, size = 18 }) {
@@ -75,6 +75,8 @@ function Icon({ name, size = 18 }) {
     clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
     chart: <><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3" /></>,
     settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.4-2.4L7.3 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2Z" /></>,
+    sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></>,
+    moon: <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z" />,
     search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
     bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></>,
     arrow: <><path d="M7 17 17 7M7 7h10v10" /></>,
@@ -109,6 +111,9 @@ export function DashboardPage({ preview = false }) {
   const user = authenticatedUser || (preview ? previewUser : null);
   const [period, setPeriod] = useState('This week');
   const [search, setSearch] = useState('');
+  const [theme, setTheme] = useState(() => (
+    window.localStorage.getItem('ems-dashboard-theme') === 'light' ? 'light' : 'dark'
+  ));
   const visibleEmployees = useMemo(
     () => employees.filter((employee) => employee.name.toLowerCase().includes(search.toLowerCase())),
     [search],
@@ -130,9 +135,14 @@ export function DashboardPage({ preview = false }) {
   const chartData = attendanceByPeriod[period];
   const chartValues = chartData.map((item) => item.value);
   const chartRange = `${Math.min(...chartValues)}% to ${Math.max(...chartValues)}%`;
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    window.localStorage.setItem('ems-dashboard-theme', nextTheme);
+    setTheme(nextTheme);
+  };
 
   return (
-    <div className="dashboard-shell">
+    <div className="dashboard-shell" data-theme={theme}>
       <aside className="dashboard-sidebar">
         <Link className="dashboard-brand" to="/" aria-label="Deshmukh Technologies EMS home">
           <span className="dashboard-brand-mark">DT</span>
@@ -175,6 +185,15 @@ export function DashboardPage({ preview = false }) {
               <input aria-label="Search people" placeholder="Search people..." value={search} onChange={(event) => setSearch(event.target.value)} />
               <kbd>⌘ K</kbd>
             </label>
+              <button
+                className="icon-button theme-toggle"
+                type="button"
+                aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+                aria-pressed={theme === 'dark'}
+                onClick={toggleTheme}
+              >
+                <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+              </button>
             <button className="icon-button notification-button" type="button" aria-label="Notifications">
               <Icon name="bell" />
               <span />
@@ -214,7 +233,7 @@ export function DashboardPage({ preview = false }) {
               <div className="metric-top"><span className="metric-label">On leave</span><span className="metric-icon metric-icon-orange"><Icon name="calendar" /></span></div>
               <div className="metric-value">08 <span className="metric-neutral">today</span></div>
               <p className="metric-footnote">3 returning tomorrow</p>
-              <div className="leave-avatars" aria-label="Three employees returning tomorrow"><span>JL</span><span>MK</span><span>+5</span></div>
+              <div className="leave-avatars" aria-label="Three employees returning tomorrow"><span>JL</span><span>MK</span><span>+1</span></div>
             </article>
             <article className="metric-card">
               <div className="metric-top"><span className="metric-label">Pending approvals</span><span className="metric-icon metric-icon-purple"><Icon name="calendar" /></span></div>
