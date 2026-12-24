@@ -18,7 +18,7 @@ Identity and permissions; employee, department, and designation records; attenda
 
 ## Current release
 
-The starter displays API availability and provides secure route and API foundations. There is no sign-in experience, business dashboard, or usable employee workflow yet. Do not market the starter as a complete EMS.
+The starter displays API availability and provides secure route and API foundations. The public dashboard is a sample-data design preview; sign-in, live dashboard data, and usable employee workflows are not implemented. The `/app` dashboard remains protected. Do not market the starter as a complete EMS.
 
 ## Quality attributes
 

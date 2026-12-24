@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../features/auth/useAuth.js';
 import { StatusCard } from '../components/StatusCard.jsx';
 
@@ -18,7 +18,12 @@ export function ModulePlaceholder() {
 
 export function RoleLayout() {
   const { user } = useAuth();
+  const { pathname } = useLocation();
   const items = navigation.filter((item) => item.roles.includes(user.role));
+
+  if (pathname === '/app') {
+    return <Outlet />;
+  }
 
   return (
     <div className="app-layout">

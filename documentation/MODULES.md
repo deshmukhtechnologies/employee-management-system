@@ -1,6 +1,6 @@
 # Module roadmap
 
-All modules below are future work. Confirm domain ownership, data classification, permissions, and acceptance criteria before implementation.
+Module data workflows are future work. The dashboard currently has a sample-data UI preview only. Confirm domain ownership, data classification, permissions, and acceptance criteria before implementing live workflows.
 
 | Capability | Initial owner | Phase |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ All modules below are future work. Confirm domain ownership, data classification
 | Payroll management | HR / Finance | Planned; jurisdiction review |
 | Document management | HR | Planned; privacy review |
 | Notifications and announcements | Platform / HR | Planned |
-| Dashboard and reports | Management | Planned |
+| Dashboard and reports | Management | UI preview; API/data integration planned |
 | Organization management | Super Admin | Planned |
 | Settings and administration | Super Admin | Planned |
 | Audit logs | Platform | Planned |

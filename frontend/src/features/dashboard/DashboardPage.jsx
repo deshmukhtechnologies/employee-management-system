@@ -1,6 +1,23 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../auth/useAuth.js';
 import './dashboard.css';
+
+const peopleRoles = ['SUPER_ADMIN', 'MANAGEMENT', 'HR', 'MANAGER'];
+
+const previewUser = {
+  displayName: 'Demo User',
+  role: 'MANAGEMENT',
+  organizationName: 'Sample Workspace',
+};
+
+const roleLabels = {
+  SUPER_ADMIN: 'Super Admin',
+  MANAGEMENT: 'Management',
+  HR: 'HR Manager',
+  MANAGER: 'Manager',
+  EMPLOYEE: 'Employee',
+};
 
 const employees = [
   { name: 'Sofia Chen', role: 'Product Designer', department: 'Product', initials: 'SC', color: 'lilac', status: 'Active' },
@@ -9,39 +26,45 @@ const employees = [
   { name: 'Daniel Kim', role: 'Account Executive', department: 'Sales', initials: 'DK', color: 'mint', status: 'Active' },
 ];
 
-const headcount = [
-  { month: 'Jan', value: 116 },
-  { month: 'Feb', value: 117 },
-  { month: 'Mar', value: 119 },
-  { month: 'Apr', value: 120 },
-  { month: 'May', value: 121 },
-  { month: 'Jun', value: 122 },
-  { month: 'Jul', value: 121 },
-  { month: 'Aug', value: 123 },
-  { month: 'Sep', value: 124 },
-  { month: 'Oct', value: 125 },
-  { month: 'Nov', value: 126 },
-  { month: 'Dec', value: 128 },
-];
-
-const recentHeadcount = [
-  { month: 'W1', value: 124 },
-  { month: 'W2', value: 125 },
-  { month: 'W3', value: 126 },
-  { month: 'W4', value: 128 },
-];
+const attendanceByPeriod = {
+  'This week': [
+    { day: 'Mon', value: 88 },
+    { day: 'Tue', value: 91 },
+    { day: 'Wed', value: 86 },
+    { day: 'Thu', value: 94 },
+    { day: 'Fri', value: 90 },
+    { day: 'Sat', value: 64 },
+    { day: 'Sun', value: 52 },
+  ],
+  'Last week': [
+    { day: 'Mon', value: 85 },
+    { day: 'Tue', value: 89 },
+    { day: 'Wed', value: 92 },
+    { day: 'Thu', value: 87 },
+    { day: 'Fri', value: 91 },
+    { day: 'Sat', value: 61 },
+    { day: 'Sun', value: 48 },
+  ],
+  'This month': [
+    { day: 'W1', value: 88 },
+    { day: 'W2', value: 90 },
+    { day: 'W3', value: 87 },
+    { day: 'W4', value: 92 },
+  ],
+};
 
 const departments = [
-  { name: 'Engineering', count: 42, share: 78, color: 'indigo' },
-  { name: 'Product & Design', count: 24, share: 55, color: 'violet' },
-  { name: 'Sales', count: 19, share: 44, color: 'teal' },
-  { name: 'People & Ops', count: 15, share: 35, color: 'amber' },
+  { name: 'Engineering', count: 42, share: 33, color: 'indigo' },
+  { name: 'Product & Design', count: 28, share: 22, color: 'violet' },
+  { name: 'Sales', count: 24, share: 19, color: 'teal' },
+  { name: 'People & Ops', count: 18, share: 14, color: 'amber' },
+  { name: 'Finance', count: 16, share: 12, color: 'orange' },
 ];
 
-const activities = [
-  { initials: 'JL', color: 'peach', text: <><strong>Jamie Lee</strong> joined the Product team</>, time: '10:42 AM' },
-  { initials: 'AP', color: 'mint', text: <><strong>Alex Park</strong> completed onboarding</>, time: '9:18 AM' },
-  { initials: 'SR', color: 'lilac', text: <><strong>Sam Rivera</strong> requested time off</>, time: 'Yesterday' },
+const approvals = [
+  { initials: 'AR', name: 'Aarav Rao', request: 'Annual leave', detail: '3 days · Dec 26–28', submitted: '2 hours ago', color: 'peach' },
+  { initials: 'PS', name: 'Priya Shah', request: 'Expense reimbursement', detail: '₹8,400 · submitted 11:20 AM', submitted: 'Today', color: 'mint' },
+  { initials: 'VK', name: 'Vikram Kumar', request: 'Work from home', detail: 'Tomorrow · Dec 25', submitted: 'Yesterday', color: 'blue' },
 ];
 
 function Icon({ name, size = 18 }) {
@@ -81,35 +104,50 @@ function formatToday() {
   }).format(new Date());
 }
 
-export function DashboardPage() {
-  const [period, setPeriod] = useState('This year');
+export function DashboardPage({ preview = false }) {
+  const { user: authenticatedUser } = useAuth();
+  const user = authenticatedUser || (preview ? previewUser : null);
+  const [period, setPeriod] = useState('This week');
   const [search, setSearch] = useState('');
   const visibleEmployees = useMemo(
     () => employees.filter((employee) => employee.name.toLowerCase().includes(search.toLowerCase())),
     [search],
   );
-  const chartData = period === 'This year'
-    ? headcount
-    : period === '6 months'
-      ? headcount.slice(-6)
-      : recentHeadcount;
-  const chartRange = `${chartData[0].value} to ${chartData[chartData.length - 1].value}`;
+  if (!user) {
+    throw new Error('DashboardPage requires an authenticated user outside preview mode');
+  }
+
+  const displayName = user.displayName || user.name || 'there';
+  const firstName = String(displayName).trim().split(/\s+/)[0] || 'there';
+  const initials = String(displayName)
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('') || 'U';
+  const roleLabel = roleLabels[user.role] || 'Team member';
+  const workspaceName = user.organizationName || 'Your workspace';
+  const chartData = attendanceByPeriod[period];
+  const chartValues = chartData.map((item) => item.value);
+  const chartRange = `${Math.min(...chartValues)}% to ${Math.max(...chartValues)}%`;
 
   return (
     <div className="dashboard-shell">
       <aside className="dashboard-sidebar">
-        <Link className="dashboard-brand" to="/" aria-label="EMS home">
-          <span className="dashboard-brand-mark">E</span>
-          <span>EMS</span>
+        <Link className="dashboard-brand" to="/" aria-label="Deshmukh Technologies EMS home">
+          <span className="dashboard-brand-mark">DT</span>
+          <span>Deshmukh <span className="brand-light">EMS</span></span>
         </Link>
 
-        <p className="sidebar-label">WORKSPACE</p>
+        <p className="sidebar-label">ADMIN MODULES</p>
         <nav className="dashboard-nav" aria-label="Main navigation">
-          <a className="dashboard-nav-link active" href="#overview" aria-current="page"><Icon name="grid" /> Overview</a>
-          <a className="dashboard-nav-link" href="#team"><Icon name="people" /> People <span className="nav-count">128</span></a>
+          <Link className="dashboard-nav-link active" to={preview ? '/dashboard' : '/app'} aria-current="page"><Icon name="grid" /> Overview</Link>
+          {peopleRoles.includes(user.role) && <Link className="dashboard-nav-link" to={preview ? '#team' : '/app/people'}><Icon name="people" /> Employees <span className="nav-count">128</span></Link>}
           <a className="dashboard-nav-link" href="#attendance"><Icon name="clock" /> Attendance</a>
-          <a className="dashboard-nav-link" href="#time-off"><Icon name="calendar" /> Time off <span className="nav-dot" /></a>
-          <a className="dashboard-nav-link" href="#insights"><Icon name="chart" /> Insights</a>
+          <a className="dashboard-nav-link" href="#departments"><Icon name="grid" /> Departments</a>
+          <a className="dashboard-nav-link" href="#approvals"><Icon name="calendar" /> Leave & approvals <span className="nav-dot" /></a>
+          <a className="dashboard-nav-link" href="#insights"><Icon name="chart" /> Reports</a>
+          {user.role === 'EMPLOYEE' || user.role === 'MANAGER' ? <Link className="dashboard-nav-link" to="/app/workspace"><Icon name="people" /> My workspace</Link> : null}
         </nav>
 
         <div className="sidebar-bottom">
@@ -121,8 +159,8 @@ export function DashboardPage() {
           </div>
           <a className="dashboard-nav-link settings-link" href="#settings"><Icon name="settings" /> Settings</a>
           <div className="sidebar-workspace">
-            <span className="workspace-avatar">A</span>
-            <span><strong>Acme Studio</strong><small>Free plan</small></span>
+            <span className="workspace-avatar">{workspaceName.charAt(0)}</span>
+            <span><strong>{workspaceName}</strong><small>Workspace</small></span>
             <span className="workspace-menu">···</span>
           </div>
         </div>
@@ -130,7 +168,7 @@ export function DashboardPage() {
 
       <main className="dashboard-main" id="overview">
         <header className="dashboard-topbar">
-          <div className="breadcrumb"><span>Workspace</span><Icon name="chevron" size={14} /><strong>Overview</strong></div>
+          <div className="breadcrumb"><span>Admin</span><Icon name="chevron" size={14} /><strong>Overview</strong></div>
           <div className="topbar-actions">
             <label className="dashboard-search">
               <Icon name="search" size={17} />
@@ -141,9 +179,9 @@ export function DashboardPage() {
               <Icon name="bell" />
               <span />
             </button>
-            <button className="profile-button" type="button" aria-label="Signed in as Suraj, HR Manager">
-              <span className="profile-avatar">SU</span>
-              <span className="profile-copy"><strong>Suraj</strong><small>HR Manager</small></span>
+            <button className="profile-button" type="button" aria-label={`Signed in as ${displayName}, ${roleLabel}`}>
+              <span className="profile-avatar">{initials}</span>
+              <span className="profile-copy"><strong>{displayName}</strong><small>{roleLabel}</small></span>
               <span className="profile-caret">⌄</span>
             </button>
           </div>
@@ -152,8 +190,8 @@ export function DashboardPage() {
         <div className="dashboard-content">
           <section className="dashboard-welcome">
             <div>
-              <p className="dashboard-date">{formatToday()} <span>·</span> Your company at a glance</p>
-              <h1>{getGreeting()}, Suraj <span className="wave">✦</span></h1>
+              <p className="dashboard-date">{formatToday()} <span>·</span> Admin home</p>
+              <h1>{getGreeting()}, {firstName} <span className="wave">✦</span></h1>
               <p className="welcome-subtitle">Here’s what’s happening with your people today.</p>
             </div>
             <button className="outline-button" type="button" onClick={() => window.print()}><Icon name="download" size={16} /> Export report</button>
@@ -166,8 +204,8 @@ export function DashboardPage() {
               <p className="metric-footnote">vs. last month</p>
               <div className="mini-bars" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
             </article>
-            <article className="metric-card" id="attendance">
-              <div className="metric-top"><span className="metric-label">Present today</span><span className="metric-icon metric-icon-green"><Icon name="clock" /></span></div>
+            <article className="metric-card">
+              <div className="metric-top"><span className="metric-label">Present Today</span><span className="metric-icon metric-icon-green"><Icon name="clock" /></span></div>
               <div className="metric-value">112 <span className="metric-trend positive"><Icon name="arrow" size={13} /> 4.6%</span></div>
               <p className="metric-footnote">87.5% of your team</p>
               <div className="metric-progress"><span style={{ width: '87.5%' }} /></div>
@@ -179,41 +217,41 @@ export function DashboardPage() {
               <div className="leave-avatars" aria-label="Three employees returning tomorrow"><span>JL</span><span>MK</span><span>+5</span></div>
             </article>
             <article className="metric-card">
-              <div className="metric-top"><span className="metric-label">Open positions</span><span className="metric-icon metric-icon-purple"><Icon name="chart" /></span></div>
-              <div className="metric-value">06 <span className="metric-trend neutral-trend">2 new</span></div>
-              <p className="metric-footnote">Across 4 departments</p>
-              <div className="opening-tags"><span>Engineering</span><span>Design</span></div>
+              <div className="metric-top"><span className="metric-label">Pending approvals</span><span className="metric-icon metric-icon-purple"><Icon name="calendar" /></span></div>
+              <div className="metric-value">03 <span className="metric-trend neutral-trend">Needs review</span></div>
+              <p className="metric-footnote">Leave and expense requests</p>
+              <div className="opening-tags"><span>2 leave</span><span>1 expense</span></div>
             </article>
           </section>
 
           <section className="analytics-grid" id="insights">
-            <article className="panel headcount-panel">
+            <article className="panel attendance-panel" id="attendance">
               <div className="panel-heading">
-                <div><h2>Team growth</h2><p>Employee headcount over time</p></div>
+                <div><h2>Attendance analytics</h2><p>Daily attendance rate</p></div>
                 <div className="period-switch" role="group" aria-label="Chart time period">
-                  {['This year', '6 months', '30 days'].map((option) => (
+                  {Object.keys(attendanceByPeriod).map((option) => (
                     <button className={period === option ? 'selected' : ''} key={option} onClick={() => setPeriod(option)} type="button" aria-pressed={period === option}>{option}</button>
                   ))}
                 </div>
               </div>
-              <div className="chart-legend"><span /><strong>Headcount</strong><small>+12 this year</small></div>
-              <div className="growth-chart" role="img" aria-label={`Team headcount grew from ${chartRange} employees during ${period.toLowerCase()}`}>
-                <div className="chart-y-labels"><span>140</span><span>105</span><span>70</span><span>35</span><span>0</span></div>
+              <div className="chart-legend"><span /><strong>Present</strong><small>87.5% today</small></div>
+              <div className="growth-chart" role="img" aria-label={`Attendance rates range from ${chartRange} during ${period.toLowerCase()}`}>
+                <div className="chart-y-labels"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
                 <div className="chart-plot">
                   <div className="chart-grid-lines"><i /><i /><i /><i /><i /></div>
                   <div className="chart-bars">
-                    {chartData.map((item) => <div className="chart-bar-wrap" key={item.month}><div className="chart-bar" style={{ height: `${(item.value / 140) * 100}%` }} title={`${item.month}: ${item.value} employees`} /><span>{item.month}</span></div>)}
+                    {chartData.map((item) => <div className="chart-bar-wrap" key={item.day}><div className="chart-bar" style={{ height: `${item.value}%` }} title={`${item.day}: ${item.value}% present`} /><span>{item.day}</span></div>)}
                   </div>
                 </div>
               </div>
             </article>
 
-            <article className="panel department-panel">
+            <article className="panel department-panel" id="departments">
               <div className="panel-heading">
-                <div><h2>By department</h2><p>Team distribution</p></div>
+                <div><h2>Department overview</h2><p>Employee distribution</p></div>
                 <button className="more-button" type="button" aria-label="Department chart options">···</button>
               </div>
-              <div className="department-total"><strong>128</strong><span>people across 8 teams</span></div>
+              <div className="department-total"><strong>128</strong><span>employees across 5 departments</span></div>
               <div className="department-list">
                 {departments.map((department) => (
                   <div className="department-row" key={department.name}>
@@ -229,7 +267,7 @@ export function DashboardPage() {
           <section className="bottom-grid">
             <article className="panel team-panel" id="team">
               <div className="panel-heading">
-                <div><h2>People</h2><p>Your team, all in one place</p></div>
+                <div><h2>Employees</h2><p>Your team, all in one place</p></div>
                 <a className="panel-link" href="#team">View directory <Icon name="chevron" size={15} /></a>
               </div>
               <div className="table-wrap">
@@ -250,20 +288,25 @@ export function DashboardPage() {
               </div>
             </article>
 
-            <article className="panel activity-panel" id="activity">
-              <div className="panel-heading"><div><h2>Recent activity</h2><p>Latest team updates</p></div><button className="more-button" type="button" aria-label="Activity options">···</button></div>
-              <div className="activity-list">
-                {activities.map((activity) => (
-                  <div className="activity-item" key={activity.initials}>
-                    <span className={`person-avatar ${activity.color}`}>{activity.initials}</span>
-                    <div className="activity-copy"><p>{activity.text}</p><small>{activity.time}</small></div>
+            <article className="panel approvals-panel" id="approvals">
+              <div className="panel-heading"><div><h2>Pending approvals</h2><p>Requests waiting for your review</p></div><span className="approval-count">03 pending</span></div>
+              <div className="approval-list">
+                {approvals.map((approval) => (
+                  <div className="approval-item" key={approval.initials}>
+                    <span className={`person-avatar ${approval.color}`}>{approval.initials}</span>
+                    <div className="approval-copy">
+                      <strong>{approval.name}</strong>
+                      <span>{approval.request}</span>
+                      <small>{approval.detail}</small>
+                    </div>
+                    <span className="approval-status">{approval.submitted}</span>
                   </div>
                 ))}
               </div>
-              <a className="panel-link activity-link" href="#activity">See all activity <Icon name="chevron" size={15} /></a>
+              <a className="panel-link approval-link" href="#approvals">View approval queue <Icon name="chevron" size={15} /></a>
             </article>
           </section>
-          <footer className="dashboard-footer"><span>EMS <i /> Employee experience, made simpler.</span><span>Data shown is sample workspace data</span></footer>
+          <footer className="dashboard-footer"><span>Deshmukh Technologies EMS <i /> Admin home screen</span><span>Logo and employee data are illustrative</span></footer>
         </div>
       </main>
     </div>
